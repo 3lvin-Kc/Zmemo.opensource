@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mail, BarChart3, Link2, User, LogOut, ChevronUp, Inbox, Zap } from 'lucide-react';
+import { Mail, BarChart3, Link2, User, LogOut, ChevronUp, Inbox, Zap, Search, HelpCircle } from 'lucide-react';
 import SyncStatus from './SyncStatus';
 import { Separator } from './ui/separator';
 import { cn } from '../lib/utils';
+import logo from '../assets/icon.png';
 
-const Sidebar = ({ status, stats, onSync, onConnect, onDisconnect, filters, onFiltersChange, onShowStats }) => {
+const Sidebar = ({ status, stats, onSync, onConnect, onDisconnect, filters, onFiltersChange, onShowStats, activeTab, onTabChange }) => {
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const profileRef = useRef(null);
 
@@ -23,13 +24,31 @@ const Sidebar = ({ status, stats, onSync, onConnect, onDisconnect, filters, onFi
             {/* App Branding */}
             <div className="p-4 border-b border-zinc-200/50 dark:border-zinc-800/50">
                 <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-lg bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center">
-                        <Mail className="h-4 w-4 text-white dark:text-zinc-900" />
+                    <div className="h-8 w-8 rounded-lg overflow-hidden flex items-center justify-center">
+                        <img src={logo} alt="Zmemo Logo" className="h-full w-full object-cover" />
                     </div>
                     <div>
-                        <h1 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Gmail Memory</h1>
+                        <h1 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Zmemo</h1>
                         <p className="text-[10px] text-zinc-500 dark:text-zinc-500">Local Search Engine</p>
                     </div>
+                </div>
+            </div>
+
+            {/* Navigation Tabs */}
+            <div className="px-3 py-2">
+                <div className="flex gap-1 bg-zinc-100 dark:bg-zinc-900 p-1 rounded-lg">
+                    <button
+                        onClick={() => onTabChange('view')}
+                        className={cn(
+                            "flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs font-medium rounded-md transition-all",
+                            activeTab === 'view'
+                                ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-sm"
+                                : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                        )}
+                    >
+                        <Search className="h-3.5 w-3.5" />
+                        View
+                    </button>
                 </div>
             </div>
 
@@ -77,6 +96,23 @@ const Sidebar = ({ status, stats, onSync, onConnect, onDisconnect, filters, onFi
                         <BarChart3 className="h-3.5 w-3.5" />
                         View Statistics
                     </button>
+                    <button
+                        onClick={() => onTabChange('how-it-works')}
+                        className={cn(
+                            "w-full flex items-center justify-center gap-2 px-3 py-2",
+                            "text-xs font-medium text-zinc-600 dark:text-zinc-400",
+                            "bg-white dark:bg-zinc-900 rounded-lg",
+                            "border border-zinc-200/50 dark:border-zinc-800/50",
+                            "hover:bg-zinc-50 dark:hover:bg-zinc-800/50",
+                            "transition-colors duration-200",
+                            activeTab === 'how-it-works'
+                                ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+                                : ""
+                        )}
+                    >
+                        <HelpCircle className="h-3.5 w-3.5" />
+                        How It Works
+                    </button>
                     {!status?.is_connected && status?.total_emails > 0 && (
                         <button
                             onClick={onConnect}
@@ -114,10 +150,10 @@ const Sidebar = ({ status, stats, onSync, onConnect, onDisconnect, filters, onFi
                                     <div className="flex items-center gap-2">
                                         <div className={cn(
                                             "h-1.5 w-1.5 rounded-full",
-                                            status?.is_connected 
-                                                ? status?.status === 'running' 
+                                            status?.is_connected
+                                                ? status?.status === 'running'
                                                     ? "bg-amber-500 animate-pulse"
-                                                    : "bg-emerald-500" 
+                                                    : "bg-emerald-500"
                                                 : "bg-zinc-400"
                                         )} />
                                         <span className="text-xs text-zinc-600 dark:text-zinc-400">

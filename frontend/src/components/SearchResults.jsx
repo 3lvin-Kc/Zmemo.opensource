@@ -12,12 +12,11 @@ const SearchResults = ({ results, onOpenInGmail, onOpenThread }) => {
 
         return (
             <div style={style} className="px-1">
-                <div 
+                <div
                     className={cn(
-                        "group rounded-lg border border-transparent",
-                        "hover:border-zinc-200 dark:hover:border-zinc-800",
-                        "hover:bg-zinc-50/80 dark:hover:bg-zinc-900/50",
-                        "p-4 transition-all duration-200 cursor-pointer",
+                        "rounded-lg border border-transparent",
+                        "bg-transparent",
+                        "p-4",
                         "animate-fade-in"
                     )}
                     style={{ animationDelay: `${index * 30}ms` }}
@@ -32,8 +31,8 @@ const SearchResults = ({ results, onOpenInGmail, onOpenThread }) => {
                             <div className="min-w-0 flex-1">
                                 <h3 className={cn(
                                     "text-sm font-medium truncate",
-                                    result.is_decision 
-                                        ? "text-zinc-900 dark:text-zinc-100" 
+                                    result.is_decision
+                                        ? "text-zinc-900 dark:text-zinc-100"
                                         : "text-zinc-700 dark:text-zinc-300"
                                 )}>
                                     {result.subject || '(no subject)'}
@@ -46,16 +45,11 @@ const SearchResults = ({ results, onOpenInGmail, onOpenThread }) => {
                             </div>
                         </div>
 
-                        {result.is_decision && (
-                            <Badge variant="decision" className="shrink-0">
-                                <Zap className="h-3 w-3 mr-1" />
-                                Decision
-                            </Badge>
-                        )}
+
                     </div>
 
                     {/* Snippet */}
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed pl-11 line-clamp-2 group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed pl-11 line-clamp-2">
                         {result.snippet}
                     </p>
 
@@ -82,7 +76,6 @@ const SearchResults = ({ results, onOpenInGmail, onOpenThread }) => {
                                 "inline-flex items-center gap-1 px-2.5 py-1",
                                 "text-[11px] font-medium",
                                 "text-zinc-500 dark:text-zinc-400",
-                                "opacity-0 group-hover:opacity-100",
                                 "hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-md transition-all duration-200"
                             )}
                         >

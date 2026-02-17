@@ -5,6 +5,7 @@ import SearchResults from './components/SearchResults';
 import Sidebar from './components/Sidebar';
 import ThreadView from './components/ThreadView';
 import StatsPanel from './components/StatsPanel';
+import HowItWorks from './components/HowItWorks';
 import { Lock, AlertCircle, Search } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from './components/ui/alert';
 import SplashScreen from './components/SplashScreen';
@@ -28,6 +29,7 @@ function App() {
     const [showSplash, setShowSplash] = useState(true);
     const [openThread, setOpenThread] = useState(null);
     const [showStats, setShowStats] = useState(false);
+    const [activeTab, setActiveTab] = useState('view'); // 'view' or 'how-it-works'
 
     useEffect(() => {
         // Start backend on app launch
@@ -148,74 +150,83 @@ function App() {
                 filters={filters}
                 onFiltersChange={setFilters}
                 onShowStats={() => setShowStats(true)}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
             />
 
             {/* Main Content Area */}
             <main className="flex-1 ml-60 min-h-screen bg-zinc-50/30 dark:bg-zinc-950/30">
                 <div className="max-w-3xl mx-auto px-6 py-8">
-                    {/* Error Display */}
-                    {error && (
-                        <div className="mb-6 p-3 bg-red-50 dark:bg-red-950/30 border border-red-100 dark:border-red-900/50 rounded-lg animate-slide-down">
-                            <div className="flex items-start gap-2.5">
-                                <AlertCircle className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
-                                <div>
-                                    <p className="text-xs text-red-700 dark:text-red-300">{error}</p>
+                    {/* Show HowItWorks when that tab is active */}
+                    {activeTab === 'how-it-works' ? (
+                        <HowItWorks />
+                    ) : (
+                        <>
+                            {/* Error Display */}
+                            {error && (
+                                <div className="mb-6 p-3 bg-red-50 dark:bg-red-950/30 border border-red-100 dark:border-red-900/50 rounded-lg animate-slide-down">
+                                    <div className="flex items-start gap-2.5">
+                                        <AlertCircle className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
+                                        <div>
+                                            <p className="text-xs text-red-700 dark:text-red-300">{error}</p>
+                                        </div>
+                                    </div>
                                 </div>
+                            )}
+
+                            {/* Search Bar area */}
+                            <div className="mb-6">
+                                <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/50 dark:border-zinc-800/50 p-1">
+                                    <SearchBar onSearch={handleSearch} loading={loading} />
+                                </div>
+                                <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-2 ml-1">
+                                    Searching {stats?.total_emails?.toLocaleString() || 0} indexed emails
+                                </p>
                             </div>
-                        </div>
+
+                            {/* Results area */}
+                            <div className="relative min-h-[300px]">
+                                {loading ? (
+                                    <div className="flex flex-col items-center justify-center py-16">
+                                        <div className="w-6 h-6 border border-zinc-200 dark:border-zinc-700 border-t-zinc-500 rounded-full animate-spin mb-3" />
+                                        <p className="text-xs text-zinc-400 dark:text-zinc-500">Scanning...</p>
+                                    </div>
+                                ) : results.length > 0 ? (
+                                    <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/50 dark:border-zinc-800/50">
+                                        <SearchResults
+                                            results={results}
+                                            onOpenInGmail={handleOpenInGmail}
+                                            onOpenThread={setOpenThread}
+                                        />
+                                    </div>
+                                ) : currentQuery ? (
+                                    <div className="flex flex-col items-center justify-center py-16 text-center">
+                                        <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center mb-4">
+                                            <Search className="h-5 w-5 text-zinc-400" />
+                                        </div>
+                                        <div className="max-w-xs">
+                                            <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">No results found</h3>
+                                            <p className="text-xs text-zinc-400 dark:text-zinc-500">
+                                                Try different keywords
+                                            </p>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="flex flex-col items-center justify-center py-16 text-center">
+                                        <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center mb-4">
+                                            <Search className="h-5 w-5 text-zinc-400" />
+                                        </div>
+                                        <div className="max-w-xs">
+                                            <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Start searching</h3>
+                                            <p className="text-xs text-zinc-400 dark:text-zinc-500">
+                                                Enter a query above to search your emails
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </>
                     )}
-
-                    {/* Search Bar area */}
-                    <div className="mb-6">
-                        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/50 dark:border-zinc-800/50 p-1">
-                            <SearchBar onSearch={handleSearch} loading={loading} />
-                        </div>
-                        <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-2 ml-1">
-                            Searching {stats?.total_emails?.toLocaleString() || 0} indexed emails
-                        </p>
-                    </div>
-
-                    {/* Results area */}
-                    <div className="relative min-h-[300px]">
-                        {loading ? (
-                            <div className="flex flex-col items-center justify-center py-16">
-                                <div className="w-6 h-6 border border-zinc-200 dark:border-zinc-700 border-t-zinc-500 rounded-full animate-spin mb-3" />
-                                <p className="text-xs text-zinc-400 dark:text-zinc-500">Scanning...</p>
-                            </div>
-                        ) : results.length > 0 ? (
-                            <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/50 dark:border-zinc-800/50">
-                                <SearchResults
-                                    results={results}
-                                    onOpenInGmail={handleOpenInGmail}
-                                    onOpenThread={setOpenThread}
-                                />
-                            </div>
-                        ) : currentQuery ? (
-                            <div className="flex flex-col items-center justify-center py-16 text-center">
-                                <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center mb-4">
-                                    <Search className="h-5 w-5 text-zinc-400" />
-                                </div>
-                                <div className="max-w-xs">
-                                    <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">No results found</h3>
-                                    <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                                        Try different keywords
-                                    </p>
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="flex flex-col items-center justify-center py-16 text-center">
-                                <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center mb-4">
-                                    <Search className="h-5 w-5 text-zinc-400" />
-                                </div>
-                                <div className="max-w-xs">
-                                    <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Start searching</h3>
-                                    <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                                        Enter a query above to search your emails
-                                    </p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
                 </div>
             </main>
             
