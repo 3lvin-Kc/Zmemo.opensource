@@ -34,10 +34,12 @@ class GmailSync:
         }
         self._auto_sync_task: Optional[asyncio.Task] = None
 
-        self.app_data = Path.home() / ".gmail-memory"
-        self.app_data.mkdir(exist_ok=True)
+        app_data_env = os.getenv("GM_APP_DATA")
+        self.app_data = Path(app_data_env) if app_data_env else (Path.home() / ".gmail-memory")
+        self.app_data.mkdir(parents=True, exist_ok=True)
         self.token_path = self.app_data / "token.pickle"
-        self.credentials_path = self.app_data / "credentials.json"
+        credentials_env = os.getenv("GM_CREDENTIALS_PATH")
+        self.credentials_path = Path(credentials_env) if credentials_env else (self.app_data / "credentials.json")
 
     # ------------------------------------------------------------------
     # Auth

@@ -1,3 +1,4 @@
+
 # Python
 __pycache__/
 *.py[cod]
@@ -47,6 +48,8 @@ frontend/dist/
 frontend/node_modules/
 frontend/src-tauri/target/
 frontend/src-tauri/bundle/
+frontend/src-tauri/binaries/
+frontend/src-tauri/resources/credentials.json
 
 # Build artifacts
 *.exe

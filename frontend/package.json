@@ -6,6 +6,7 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
+        "prepare:desktop": "powershell -ExecutionPolicy Bypass -File ./scripts/prepare-desktop.ps1",
         "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
         "preview": "vite preview",
         "tauri": "tauri"

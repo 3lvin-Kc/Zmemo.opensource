@@ -1,7 +1,7 @@
 {
     "build": {
         "beforeDevCommand": "npm run dev",
-        "beforeBuildCommand": "npm run build",
+        "beforeBuildCommand": "npm run prepare:desktop && npm run build",
         "devPath": "http://localhost:1420",
         "distDir": "../dist"
     },
@@ -14,7 +14,8 @@
             "all": false,
             "shell": {
                 "all": false,
-                "open": true
+                "open": true,
+                "sidecar": true
             },
             "http": {
                 "all": true,
@@ -40,15 +41,16 @@
             }
         },
         "updater": {
-            "active": true,
-            "dialog": false,
-            "pubkey": "REPLACE_WITH_YOUR_TAURI_PUBLIC_KEY",
-            "endpoints": [
-                "https://github.com/YOUR_GITHUB_USERNAME/gmail-memory/releases/latest/download/latest.json"
-            ]
+            "active": false
         },
         "bundle": {
             "active": true,
+            "externalBin": [
+                "binaries/backend"
+            ],
+            "resources": [
+                "resources/credentials.json"
+            ],
             "icon": [
                 "icons/32x32.png",
                 "icons/128x128.png",

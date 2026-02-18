@@ -4,6 +4,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { RefreshCw, X, Clock, Database, Mail, Inbox, Zap } from 'lucide-react';
+import { invoke } from "@tauri-apps/api/tauri";
 
 const cn = (...c) => c.filter(Boolean).join(" ");
 
@@ -137,9 +138,8 @@ export default function StatsPanel({ onClose }) {
 
     const fetchStats = useCallback(async () => {
         try {
-            const res = await fetch("http://127.0.0.1:8765/stats");
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            setStats(await res.json());
+            const response = await invoke("get_stats");
+            setStats(JSON.parse(response));
             setError(null);
         } catch (err) {
             setError(err.message);
@@ -163,11 +163,7 @@ export default function StatsPanel({ onClose }) {
     const handleSaveInterval = async (minutes) => {
         setSaving(true);
         try {
-            await fetch("http://127.0.0.1:8765/sync/schedule", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ interval_minutes: minutes }),
-            });
+            await invoke("set_auto_sync_interval", { minutes });
             await fetchStats();
         } catch (err) {
             console.error("Failed to save interval:", err);

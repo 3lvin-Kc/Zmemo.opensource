@@ -15,3 +15,6 @@ google-api-python-client==2.127.0
 # NOTE: No sentence-transformers or torch needed.
 # Semantic search uses a built-in stdlib-only TF-IDF engine (embeddings.py).
 # This keeps the install fast and the app fully offline-capable.
+
+# Packaging
+pyinstaller==6.16.0

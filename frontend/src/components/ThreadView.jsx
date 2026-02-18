@@ -4,6 +4,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { X, Loader2, ExternalLink, Paperclip, Zap } from "lucide-react";
+import { invoke } from "@tauri-apps/api/tauri";
 
 const cn = (...classes) => classes.filter(Boolean).join(" ");
 
@@ -183,9 +184,8 @@ export default function ThreadView({ threadId, onClose, onOpenInGmail, className
         setLoading(true);
         setError(null);
         try {
-            const res = await fetch(`http://127.0.0.1:8765/thread/${encodeURIComponent(threadId)}`);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
+            const response = await invoke("get_thread", { threadId });
+            const data = JSON.parse(response);
             setEmails(data.emails ?? []);
         } catch (err) {
             setError(err.message);

@@ -1,14 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/tauri';
-import SearchBar from './components/SearchBar';
-import SearchResults from './components/SearchResults';
 import Sidebar from './components/Sidebar';
-import ThreadView from './components/ThreadView';
-import StatsPanel from './components/StatsPanel';
 import HowItWorks from './components/HowItWorks';
-import { Lock, AlertCircle, Search } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle } from './components/ui/alert';
 import SplashScreen from './components/SplashScreen';
+import ViewTabContent from './components/app/ViewTabContent';
+import StatsPanelModal from './components/app/StatsPanelModal';
 
 function App() {
     const [results, setResults] = useState([]);
@@ -28,6 +24,8 @@ function App() {
     const [currentQuery, setCurrentQuery] = useState('');
     const [showSplash, setShowSplash] = useState(true);
     const [openThread, setOpenThread] = useState(null);
+    const [threadContent, setThreadContent] = useState(null);
+    const [threadLoading, setThreadLoading] = useState(false);
     const [showStats, setShowStats] = useState(false);
     const [activeTab, setActiveTab] = useState('view'); // 'view' or 'how-it-works'
 
@@ -136,6 +134,40 @@ function App() {
         window.open(url, '_blank');
     };
 
+    const handleOpenThread = async (threadId) => {
+        // If clicking the same thread, close it
+        if (openThread === threadId) {
+            handleCloseThread();
+            return;
+        }
+
+        setThreadLoading(true);
+        setError(null);
+        
+        try {
+            const response = await invoke('get_thread', { threadId });
+            const data = JSON.parse(response);
+            
+            setThreadContent({
+                threadId,
+                emails: data.emails || []
+            });
+            setOpenThread(threadId);
+        } catch (error) {
+            console.error('Failed to fetch thread:', error);
+            setError('Failed to load thread content.');
+            setThreadContent(null);
+            setOpenThread(null);
+        } finally {
+            setThreadLoading(false);
+        }
+    };
+
+    const handleCloseThread = () => {
+        setThreadContent(null);
+        setOpenThread(null);
+    };
+
     return (
         <div className="flex min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
             {showSplash && <SplashScreen onFinish={() => setShowSplash(false)} />}
@@ -156,99 +188,30 @@ function App() {
 
             {/* Main Content Area */}
             <main className="flex-1 ml-60 min-h-screen bg-zinc-50/30 dark:bg-zinc-950/30">
-                <div className="max-w-3xl mx-auto px-6 py-8">
+                <div className="max-w-7xl mx-auto px-6 py-8">
                     {/* Show HowItWorks when that tab is active */}
                     {activeTab === 'how-it-works' ? (
                         <HowItWorks />
                     ) : (
-                        <>
-                            {/* Error Display */}
-                            {error && (
-                                <div className="mb-6 p-3 bg-red-50 dark:bg-red-950/30 border border-red-100 dark:border-red-900/50 rounded-lg animate-slide-down">
-                                    <div className="flex items-start gap-2.5">
-                                        <AlertCircle className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
-                                        <div>
-                                            <p className="text-xs text-red-700 dark:text-red-300">{error}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Search Bar area */}
-                            <div className="mb-6">
-                                <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/50 dark:border-zinc-800/50 p-1">
-                                    <SearchBar onSearch={handleSearch} loading={loading} />
-                                </div>
-                                <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-2 ml-1">
-                                    Searching {stats?.total_emails?.toLocaleString() || 0} indexed emails
-                                </p>
-                            </div>
-
-                            {/* Results area */}
-                            <div className="relative min-h-[300px]">
-                                {loading ? (
-                                    <div className="flex flex-col items-center justify-center py-16">
-                                        <div className="w-6 h-6 border border-zinc-200 dark:border-zinc-700 border-t-zinc-500 rounded-full animate-spin mb-3" />
-                                        <p className="text-xs text-zinc-400 dark:text-zinc-500">Scanning...</p>
-                                    </div>
-                                ) : results.length > 0 ? (
-                                    <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/50 dark:border-zinc-800/50">
-                                        <SearchResults
-                                            results={results}
-                                            onOpenInGmail={handleOpenInGmail}
-                                            onOpenThread={setOpenThread}
-                                        />
-                                    </div>
-                                ) : currentQuery ? (
-                                    <div className="flex flex-col items-center justify-center py-16 text-center">
-                                        <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center mb-4">
-                                            <Search className="h-5 w-5 text-zinc-400" />
-                                        </div>
-                                        <div className="max-w-xs">
-                                            <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">No results found</h3>
-                                            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                                                Try different keywords
-                                            </p>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="flex flex-col items-center justify-center py-16 text-center">
-                                        <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center mb-4">
-                                            <Search className="h-5 w-5 text-zinc-400" />
-                                        </div>
-                                        <div className="max-w-xs">
-                                            <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Start searching</h3>
-                                            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                                                Enter a query above to search your emails
-                                            </p>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        </>
+                        <ViewTabContent
+                            error={error}
+                            stats={stats}
+                            onSearch={handleSearch}
+                            loading={loading}
+                            results={results}
+                            currentQuery={currentQuery}
+                            onOpenInGmail={handleOpenInGmail}
+                            onOpenThread={handleOpenThread}
+                            openThread={openThread}
+                            threadLoading={threadLoading}
+                            threadContent={threadContent}
+                            onCloseThread={handleCloseThread}
+                        />
                     )}
                 </div>
             </main>
-            
-            {/* ThreadView Modal */}
-            {openThread && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-fade-in">
-                    <ThreadView
-                        threadId={openThread}
-                        onClose={() => setOpenThread(null)}
-                        onOpenInGmail={(id) => {
-                            window.open(`https://mail.google.com/mail/u/0/#all/${id}`, '_blank')
-                        }}
-                    />
-                </div>
-            )}
-            
-            {/* StatsPanel Modal */}
-            {showStats && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-fade-in">
-                    <StatsPanel onClose={() => setShowStats(false)} />
-                </div>
-            )}
+
+            <StatsPanelModal show={showStats} onClose={() => setShowStats(false)} />
         </div>
     );
 }

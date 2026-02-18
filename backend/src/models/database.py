@@ -4,6 +4,7 @@ Schema v2: adds labels, is_read, attachment_metadata, schema_version table.
 """
 import aiosqlite
 import json
+import os
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 from datetime import datetime
@@ -14,8 +15,9 @@ SCHEMA_VERSION = 2
 class Database:
     def __init__(self, db_path: Optional[str] = None):
         if db_path is None:
-            app_data = Path.home() / ".gmail-memory"
-            app_data.mkdir(exist_ok=True)
+            app_data_env = os.getenv("GM_APP_DATA")
+            app_data = Path(app_data_env) if app_data_env else (Path.home() / ".gmail-memory")
+            app_data.mkdir(parents=True, exist_ok=True)
             db_path = str(app_data / "emails.db")
 
         self.db_path = db_path
