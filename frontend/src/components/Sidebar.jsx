@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mail, BarChart3, Link2, User, LogOut, ChevronUp, Inbox, Zap, Search, HelpCircle } from 'lucide-react';
+import { BarChart3, Link2, User, LogOut, ChevronUp, Inbox, Zap, Search, HelpCircle } from 'lucide-react';
 import SyncStatus from './SyncStatus';
-import { Separator } from './ui/separator';
 import { cn } from '../lib/utils';
 import logo from '../assets/icon.png';
 
@@ -20,43 +19,54 @@ const Sidebar = ({ status, stats, onSync, onConnect, onDisconnect, filters, onFi
     }, []);
 
     return (
-        <div className="w-60 h-screen bg-zinc-50/50 dark:bg-zinc-950/50 border-r border-zinc-200/50 dark:border-zinc-800/50 flex flex-col fixed left-0 top-0 z-10 backdrop-blur-sm">
-            {/* App Branding */}
-            <div className="p-4 border-b border-zinc-200/50 dark:border-zinc-800/50">
+        <aside className="fixed left-0 top-0 z-20 flex h-screen w-64 flex-col border-r border-zinc-200/80 bg-zinc-50/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
+            <div className="border-b border-zinc-200/80 px-4 py-4 dark:border-zinc-800">
                 <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-lg overflow-hidden flex items-center justify-center">
+                    <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
                         <img src={logo} alt="Zmemo Logo" className="h-full w-full object-cover" />
                     </div>
                     <div>
-                        <h1 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Zmemo</h1>
-                        <p className="text-[10px] text-zinc-500 dark:text-zinc-500">Local Search Engine</p>
+                        <h1 className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">Zmemo</h1>
+                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Local Search Engine</p>
                     </div>
                 </div>
             </div>
 
-            {/* Navigation Tabs */}
-            <div className="px-3 py-2">
-                <div className="flex gap-1 bg-zinc-100 dark:bg-zinc-900 p-1 rounded-lg">
+            <div className="px-3 py-3">
+                <div className="space-y-1 rounded-xl border border-zinc-200/80 bg-white/80 p-1.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/70">
                     <button
                         onClick={() => onTabChange('view')}
                         className={cn(
-                            "flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs font-medium rounded-md transition-all",
+                            "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors",
                             activeTab === 'view'
-                                ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-sm"
-                                : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
                         )}
                     >
                         <Search className="h-3.5 w-3.5" />
-                        View
+                        Search View
+                    </button>
+                    <button
+                        onClick={() => onTabChange('how-it-works')}
+                        className={cn(
+                            "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors",
+                            activeTab === 'how-it-works'
+                                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                        )}
+                    >
+                        <HelpCircle className="h-3.5 w-3.5" />
+                        How It Works
                     </button>
                 </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto py-4 px-3 space-y-4">
-                {/* Connection & Status */}
+            <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
                 <section className="space-y-2">
-                    <h2 className="px-1 text-[10px] font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-[0.1em]">Status</h2>
-                    <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200/50 dark:border-zinc-800/50 p-3">
+                    <h2 className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
+                        Connection
+                    </h2>
+                    <div className="rounded-xl border border-zinc-200/80 bg-white/90 p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/70">
                         <SyncStatus
                             status={status}
                             stats={stats}
@@ -67,9 +77,10 @@ const Sidebar = ({ status, stats, onSync, onConnect, onDisconnect, filters, onFi
                     </div>
                 </section>
 
-                {/* Stats */}
                 <section className="space-y-2">
-                    <h2 className="px-1 text-[10px] font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-[0.1em]">Overview</h2>
+                    <h2 className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
+                        Overview
+                    </h2>
                     <div className="grid grid-cols-2 gap-2">
                         <StatCard
                             icon={<Inbox className="h-3.5 w-3.5" />}
@@ -82,47 +93,26 @@ const Sidebar = ({ status, stats, onSync, onConnect, onDisconnect, filters, onFi
                             value={stats?.decision_emails?.toLocaleString() || 0}
                         />
                     </div>
+
                     <button
                         onClick={onShowStats}
                         className={cn(
-                            "w-full flex items-center justify-center gap-2 px-3 py-2",
-                            "text-xs font-medium text-zinc-600 dark:text-zinc-400",
-                            "bg-white dark:bg-zinc-900 rounded-lg",
-                            "border border-zinc-200/50 dark:border-zinc-800/50",
-                            "hover:bg-zinc-50 dark:hover:bg-zinc-800/50",
-                            "transition-colors duration-200"
+                            "flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium transition-colors",
+                            "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100",
+                            "dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
                         )}
                     >
                         <BarChart3 className="h-3.5 w-3.5" />
                         View Statistics
                     </button>
-                    <button
-                        onClick={() => onTabChange('how-it-works')}
-                        className={cn(
-                            "w-full flex items-center justify-center gap-2 px-3 py-2",
-                            "text-xs font-medium text-zinc-600 dark:text-zinc-400",
-                            "bg-white dark:bg-zinc-900 rounded-lg",
-                            "border border-zinc-200/50 dark:border-zinc-800/50",
-                            "hover:bg-zinc-50 dark:hover:bg-zinc-800/50",
-                            "transition-colors duration-200",
-                            activeTab === 'how-it-works'
-                                ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-                                : ""
-                        )}
-                    >
-                        <HelpCircle className="h-3.5 w-3.5" />
-                        How It Works
-                    </button>
+
                     {!status?.is_connected && status?.total_emails > 0 && (
                         <button
                             onClick={onConnect}
                             className={cn(
-                                "w-full flex items-center justify-center gap-2 px-3 py-2",
-                                "text-xs font-medium text-zinc-600 dark:text-zinc-400",
-                                "bg-white dark:bg-zinc-900 rounded-lg",
-                                "border border-zinc-200/50 dark:border-zinc-800/50",
-                                "hover:bg-zinc-50 dark:hover:bg-zinc-800/50",
-                                "transition-colors duration-200"
+                                "flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium transition-colors",
+                                "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100",
+                                "dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
                             )}
                         >
                             <Link2 className="h-3.5 w-3.5" />
@@ -132,22 +122,21 @@ const Sidebar = ({ status, stats, onSync, onConnect, onDisconnect, filters, onFi
                 </section>
             </div>
 
-            {/* Footer - Profile */}
-            <div className="p-2 border-t border-zinc-200/50 dark:border-zinc-800/50" ref={profileRef}>
+            <div className="border-t border-zinc-200/80 p-2 dark:border-zinc-800" ref={profileRef}>
                 <div className="relative">
                     {isProfileOpen && (
-                        <div className="absolute bottom-full left-0 right-0 mb-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg shadow-lg p-3 animate-slide-up">
-                            <div className="space-y-2">
-                                <div className="space-y-1">
-                                    <p className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">Account</p>
-                                    <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300 truncate" title={status?.email_address}>
+                        <div className="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-zinc-200 bg-white p-3 shadow-lg animate-slide-up dark:border-zinc-800 dark:bg-zinc-900">
+                            <div className="space-y-3">
+                                <div>
+                                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">Account</p>
+                                    <p className="mt-1 truncate text-xs font-medium text-zinc-700 dark:text-zinc-300" title={status?.email_address}>
                                         {status?.email_address || 'Not Connected'}
                                     </p>
                                 </div>
 
-                                <div className="space-y-1">
-                                    <p className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">Status</p>
-                                    <div className="flex items-center gap-2">
+                                <div>
+                                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">Status</p>
+                                    <div className="mt-1 flex items-center gap-2">
                                         <div className={cn(
                                             "h-1.5 w-1.5 rounded-full",
                                             status?.is_connected
@@ -170,11 +159,9 @@ const Sidebar = ({ status, stats, onSync, onConnect, onDisconnect, filters, onFi
                                     }}
                                     disabled={!status?.is_connected}
                                     className={cn(
-                                        "w-full flex items-center justify-center gap-2 px-3 py-2",
-                                        "text-xs font-medium text-red-600 dark:text-red-400",
-                                        "hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md",
-                                        "transition-colors",
-                                        "disabled:opacity-50 disabled:cursor-not-allowed"
+                                        "flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors",
+                                        "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30",
+                                        "disabled:cursor-not-allowed disabled:opacity-50"
                                     )}
                                 >
                                     <LogOut className="h-3.5 w-3.5" />
@@ -187,15 +174,15 @@ const Sidebar = ({ status, stats, onSync, onConnect, onDisconnect, filters, onFi
                     <button
                         onClick={() => setIsProfileOpen(!isProfileOpen)}
                         className={cn(
-                            "w-full flex items-center gap-3 p-2 rounded-lg transition-all duration-200",
-                            isProfileOpen ? "bg-zinc-100 dark:bg-zinc-800" : "hover:bg-zinc-100 dark:hover:bg-zinc-800/50"
+                            "flex w-full items-center gap-3 rounded-xl p-2 transition-colors",
+                            isProfileOpen ? "bg-zinc-100 dark:bg-zinc-800" : "hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
                         )}
                     >
-                        <div className="h-8 w-8 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-200 dark:bg-zinc-700">
                             <User className="h-4 w-4 text-zinc-600 dark:text-zinc-300" />
                         </div>
-                        <div className="flex-1 text-left min-w-0">
-                            <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300 truncate">
+                        <div className="min-w-0 flex-1 text-left">
+                            <p className="truncate text-xs font-medium text-zinc-700 dark:text-zinc-300">
                                 {status?.email_address ? status.email_address.split('@')[0] : 'Guest'}
                             </p>
                             <p className="text-[10px] text-zinc-500 dark:text-zinc-500">
@@ -206,17 +193,17 @@ const Sidebar = ({ status, stats, onSync, onConnect, onDisconnect, filters, onFi
                     </button>
                 </div>
             </div>
-        </div>
+        </aside>
     );
 };
 
 const StatCard = ({ icon, label, value }) => (
-    <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200/50 dark:border-zinc-800/50 p-3">
-        <div className="flex items-center gap-2 text-zinc-400 dark:text-zinc-500 mb-1">
+    <div className="rounded-xl border border-zinc-200/80 bg-white/90 p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/70">
+        <div className="mb-1 flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
             {icon}
-            <span className="text-[10px] font-medium">{label}</span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.08em]">{label}</span>
         </div>
-        <div className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        <div className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
             {value}
         </div>
     </div>

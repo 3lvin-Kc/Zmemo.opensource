@@ -2,7 +2,6 @@ import React from 'react';
 import ErrorBanner from './ErrorBanner';
 import SearchArea from './SearchArea';
 import ResultsColumn from './ResultsColumn';
-import ThreadColumn from './ThreadColumn';
 
 const ViewTabContent = ({
     error,
@@ -13,13 +12,12 @@ const ViewTabContent = ({
     currentQuery,
     onOpenInGmail,
     onOpenThread,
-    openThread,
-    threadLoading,
-    threadContent,
-    onCloseThread
+    openThread
 }) => {
     return (
-        <>
+        <div className="space-y-6">
+            
+
             {error && <ErrorBanner error={error} />}
 
             <SearchArea
@@ -28,7 +26,7 @@ const ViewTabContent = ({
                 totalEmails={stats?.total_emails?.toLocaleString() || 0}
             />
 
-            <div className="flex gap-6">
+            <div className="grid gap-6">
                 <ResultsColumn
                     loading={loading}
                     results={results}
@@ -37,13 +35,8 @@ const ViewTabContent = ({
                     onOpenThread={onOpenThread}
                     activeThread={openThread}
                 />
-                <ThreadColumn
-                    threadLoading={threadLoading}
-                    threadContent={threadContent}
-                    onCloseThread={onCloseThread}
-                />
             </div>
-        </>
+        </div>
     );
 };
 

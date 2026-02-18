@@ -3,11 +3,12 @@ import { AlertCircle } from 'lucide-react';
 
 const ErrorBanner = ({ error }) => {
     return (
-        <div className="mb-6 p-3 bg-red-50 dark:bg-red-950/30 border border-red-100 dark:border-red-900/50 rounded-lg animate-slide-down">
-            <div className="flex items-start gap-2.5">
-                <AlertCircle className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
+        <div className="rounded-2xl border border-red-200/70 bg-red-50/90 p-4 shadow-sm animate-slide-down dark:border-red-900/50 dark:bg-red-950/30">
+            <div className="flex items-start gap-3">
+                <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-500" />
                 <div>
-                    <p className="text-xs text-red-700 dark:text-red-300">{error}</p>
+                    <p className="text-sm font-medium text-red-700 dark:text-red-300">Something went wrong</p>
+                    <p className="mt-1 text-xs text-red-700/90 dark:text-red-300/90">{error}</p>
                 </div>
             </div>
         </div>

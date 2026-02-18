@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/tauri';
 import Sidebar from './components/Sidebar';
+import RightSidebar from './components/RightSidebar';
 import HowItWorks from './components/HowItWorks';
 import SplashScreen from './components/SplashScreen';
 import ViewTabContent from './components/app/ViewTabContent';
@@ -28,6 +29,12 @@ function App() {
     const [threadLoading, setThreadLoading] = useState(false);
     const [showStats, setShowStats] = useState(false);
     const [activeTab, setActiveTab] = useState('view'); // 'view' or 'how-it-works'
+    const [rightSidebarWidth, setRightSidebarWidth] = useState(380);
+
+    useEffect(() => {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.style.colorScheme = 'light';
+    }, []);
 
     useEffect(() => {
         // Start backend on app launch
@@ -169,7 +176,7 @@ function App() {
     };
 
     return (
-        <div className="flex min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+        <div className="min-h-screen bg-gradient-to-b from-zinc-100 via-zinc-50 to-white text-zinc-900">
             {showSplash && <SplashScreen onFinish={() => setShowSplash(false)} />}
 
             {/* Fixed Sidebar */}
@@ -187,8 +194,8 @@ function App() {
             />
 
             {/* Main Content Area */}
-            <main className="flex-1 ml-60 min-h-screen bg-zinc-50/30 dark:bg-zinc-950/30">
-                <div className="max-w-7xl mx-auto px-6 py-8">
+            <main className="ml-64 min-h-screen flex-1" style={{ marginRight: `${rightSidebarWidth}px` }}>
+                <div className="w-full px-6 py-8 lg:px-10">
                     {/* Show HowItWorks when that tab is active */}
                     {activeTab === 'how-it-works' ? (
                         <HowItWorks />
@@ -203,13 +210,22 @@ function App() {
                             onOpenInGmail={handleOpenInGmail}
                             onOpenThread={handleOpenThread}
                             openThread={openThread}
-                            threadLoading={threadLoading}
-                            threadContent={threadContent}
-                            onCloseThread={handleCloseThread}
                         />
                     )}
                 </div>
             </main>
+
+            <RightSidebar
+                stats={stats}
+                currentQuery={currentQuery}
+                resultsCount={results.length}
+                onClearThread={handleCloseThread}
+                width={rightSidebarWidth}
+                onResize={setRightSidebarWidth}
+                threadLoading={threadLoading}
+                threadContent={threadContent}
+                onOpenInGmail={handleOpenInGmail}
+            />
 
             <StatsPanelModal show={showStats} onClose={() => setShowStats(false)} />
         </div>
