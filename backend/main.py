@@ -54,7 +54,15 @@ class ScheduleRequest:
     interval_minutes: int = 30
     
     def __post_init__(self):
-        # Validate interval range
+        # Coerce payload to int and validate interval range.
+        # 0 is a valid value and means "disable auto-sync".
+        try:
+            self.interval_minutes = int(self.interval_minutes)
+        except (TypeError, ValueError):
+            self.interval_minutes = 30
+
+        if self.interval_minutes == 0:
+            return
         if self.interval_minutes < 5:
             self.interval_minutes = 5
         elif self.interval_minutes > 1440:
@@ -141,14 +149,15 @@ async def set_sync_schedule(schedule_data: Dict[str, Any] = Body(...)):
         )
         
         await db.set_auto_sync_interval(req.interval_minutes)
-        if req.interval_minutes > 0:
-            gmail_sync.start_auto_sync(req.interval_minutes)
+        persisted_interval = await db.get_auto_sync_interval()
+        if persisted_interval > 0:
+            gmail_sync.start_auto_sync(persisted_interval)
         else:
             gmail_sync.stop_auto_sync()
         return {
             "status": "ok",
-            "interval_minutes": req.interval_minutes,
-            "auto_sync": req.interval_minutes > 0,
+            "interval_minutes": persisted_interval,
+            "auto_sync": persisted_interval > 0,
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

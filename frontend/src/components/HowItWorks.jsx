@@ -68,9 +68,20 @@ const HowItWorks = () => {
                         Understanding the Interface
                     </h2>
                     <div className="grid gap-6">
+                        
                         <div>
                             <h3 className="text-lg font-medium text-black mb-2">
-                                Search Interface
+                                Left Sidebar - Navigation & Control
+                            </h3>
+                            <p className="text-gray-700">
+                                The main control panel featuring tab navigation between Search View and How It Works, 
+                                Gmail connection management with real-time sync status, overview statistics showing 
+                                indexed emails and detected decisions, and account profile management with disconnect options.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 className="text-lg font-medium text-black mb-2">
+                                Main Search Area
                             </h3>
                             <p className="text-gray-700">
                                 The main search interface where you can search and browse your emails.
@@ -80,11 +91,12 @@ const HowItWorks = () => {
                         </div>
                         <div>
                             <h3 className="text-lg font-medium text-black mb-2">
-                                Status Monitoring
+                                Right Sidebar - Thread Viewer
                             </h3>
                             <p className="text-gray-700">
-                                Monitor your connection status, sync progress, and manage your Gmail connection
-                                through the intuitive status panel.
+                                A resizable workspace panel (300-680px) for viewing complete email threads, 
+                                displaying current session information including query and results count, 
+                                and providing detailed thread content with attachment indicators and Gmail links.
                             </p>
                         </div>
                         <div>
@@ -108,26 +120,7 @@ const HowItWorks = () => {
                         from your Gmail account. This is a one-time process - after the initial sync,
                         only new emails need to be downloaded.
                     </p>
-                    <div className="bg-gray-50 rounded-lg p-6">
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-                            <div>
-                                <div className="text-2xl font-bold text-black">5 min</div>
-                                <div className="text-sm text-gray-600">10,000 emails</div>
-                            </div>
-                            <div>
-                                <div className="text-2xl font-bold text-black">20 min</div>
-                                <div className="text-sm text-gray-600">50,000 emails</div>
-                            </div>
-                            <div>
-                                <div className="text-2xl font-bold text-black">40 min</div>
-                                <div className="text-sm text-gray-600">100,000 emails</div>
-                            </div>
-                            <div>
-                                <div className="text-2xl font-bold text-black">&lt;300ms</div>
-                                <div className="text-sm text-gray-600">Search speed</div>
-                            </div>
-                        </div>
-                    </div>
+                    
                 </section>
 
                 <section>

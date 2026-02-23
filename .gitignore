@@ -50,6 +50,8 @@ frontend/src-tauri/target/
 frontend/src-tauri/bundle/
 frontend/src-tauri/binaries/
 frontend/src-tauri/resources/credentials.json
+frontend/src-tauri/updater.key
+frontend/src-tauri/updater.key.pub
 
 # Build artifacts
 *.exe

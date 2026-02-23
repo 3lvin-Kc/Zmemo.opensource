@@ -284,6 +284,36 @@ This creates a production binary in:
 - **Linux**: `src-tauri/target/release/bundle/appimage/`
 - **Windows**: `src-tauri/target/release/bundle/msi/`
 
+## Auto-Update Setup (One-Time)
+
+To enable in-app updates (no reinstall required), configure updater signing + release artifacts:
+
+1. Generate updater signing keys (keep private key secret):
+
+```bash
+cd frontend
+npx tauri signer generate -w ~/.tauri/gmail-memory-updater.key
+```
+
+2. Put the generated public key in:
+   - `frontend/src-tauri/tauri.conf.json` -> `tauri.updater.pubkey`
+
+3. Update the release feed URL in:
+   - `frontend/src-tauri/tauri.conf.json` -> `tauri.updater.endpoints`
+   - It should point to your hosted `latest.json` feed.
+
+4. Sign release bundles with your private key when publishing:
+
+```bash
+set TAURI_PRIVATE_KEY_PATH=%USERPROFILE%\\.tauri\\gmail-memory-updater.key
+set TAURI_KEY_PASSWORD=your_password
+npm run tauri build
+```
+
+5. Publish `latest.json` + signed bundles (MSI/AppImage/dmg) to your release host (for example GitHub Releases).
+
+After this setup, the app checks for updates on startup and can download/install updates in-place.
+
 ## Next Steps
 
 1. **Customize search**: Adjust filters for your workflow

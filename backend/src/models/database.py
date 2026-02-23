@@ -35,6 +35,8 @@ class Database:
         await self._create_schema_version_table()
         current = await self._get_schema_version()
         await self._run_migrations(current)
+        await self._ensure_sync_state_schema()
+        await self._ensure_sync_state_row()
         await self.conn.commit()
 
     # ------------------------------------------------------------------
@@ -149,6 +151,7 @@ class Database:
             "ALTER TABLE emails ADD COLUMN labels          TEXT    DEFAULT '[]'",
             "ALTER TABLE emails ADD COLUMN is_read         BOOLEAN DEFAULT 1",
             "ALTER TABLE emails ADD COLUMN attachment_meta TEXT    DEFAULT '[]'",
+            "ALTER TABLE sync_state ADD COLUMN auto_sync_interval INTEGER DEFAULT 30",
         ]:
             try:
                 await self.conn.execute(col_sql)
@@ -159,6 +162,39 @@ class Database:
             "CREATE INDEX IF NOT EXISTS idx_is_read ON emails(is_read)"
         )
         await self._set_schema_version(2)
+
+    async def _ensure_sync_state_row(self):
+        """Guarantee singleton sync_state row exists for updates/reads."""
+        await self.conn.execute(
+            "INSERT OR IGNORE INTO sync_state (id) VALUES (1)"
+        )
+
+    async def _ensure_sync_state_schema(self):
+        """
+        Ensure sync_state table and required columns exist even for older/mutated DBs
+        that already report latest schema_version.
+        """
+        await self.conn.execute("""
+            CREATE TABLE IF NOT EXISTS sync_state (
+                id                    INTEGER PRIMARY KEY CHECK (id=1),
+                last_history_id       TEXT,
+                last_sync_time        INTEGER DEFAULT 0,
+                total_emails_synced   INTEGER DEFAULT 0,
+                initial_sync_complete BOOLEAN DEFAULT 0,
+                auto_sync_interval    INTEGER DEFAULT 30
+            )
+        """)
+
+        cursor = await self.conn.execute("PRAGMA table_info(sync_state)")
+        columns = [row[1] for row in await cursor.fetchall()]
+        if "auto_sync_interval" not in columns:
+            await self.conn.execute(
+                "ALTER TABLE sync_state ADD COLUMN auto_sync_interval INTEGER DEFAULT 30"
+            )
+
+        await self.conn.execute(
+            "UPDATE sync_state SET auto_sync_interval=30 WHERE auto_sync_interval IS NULL"
+        )
 
     # ------------------------------------------------------------------
     # Write operations
@@ -245,15 +281,25 @@ class Database:
         await self.conn.commit()
 
     async def get_sync_state(self) -> Dict[str, Any]:
+        await self._ensure_sync_state_row()
         cursor = await self.conn.execute("SELECT * FROM sync_state WHERE id=1")
         row = await cursor.fetchone()
         return dict(row) if row else {}
 
     async def get_auto_sync_interval(self) -> int:
         state = await self.get_sync_state()
-        return int(state.get("auto_sync_interval", 30))
+        value = state.get("auto_sync_interval", 30)
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return 30
 
     async def set_auto_sync_interval(self, minutes: int):
+        try:
+            minutes = int(minutes)
+        except (TypeError, ValueError):
+            minutes = 30
+        await self._ensure_sync_state_row()
         await self.conn.execute(
             "UPDATE sync_state SET auto_sync_interval=? WHERE id=1", (minutes,)
         )
@@ -281,7 +327,10 @@ class Database:
         sync_state = await self.get_sync_state()
         stats["last_sync"] = sync_state.get("last_sync_time", 0)
         stats["initial_sync_complete"] = bool(sync_state.get("initial_sync_complete", 0))
-        stats["auto_sync_interval"] = sync_state.get("auto_sync_interval", 30)
+        try:
+            stats["auto_sync_interval"] = int(sync_state.get("auto_sync_interval", 30))
+        except (TypeError, ValueError):
+            stats["auto_sync_interval"] = 30
         return stats
 
     # ------------------------------------------------------------------
