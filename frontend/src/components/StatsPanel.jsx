@@ -85,6 +85,10 @@ function AutoSyncControl({ currentInterval, onSave, saving }) {
         { label: "Every 3 hours", value: 180 },
     ];
 
+    useEffect(() => {
+        setValue(currentInterval ?? 30);
+    }, [currentInterval]);
+
     return (
         <div className="flex items-center gap-3">
             <select
@@ -139,7 +143,13 @@ export default function StatsPanel({ onClose }) {
     const fetchStats = useCallback(async () => {
         try {
             const response = await invoke("get_stats");
-            setStats(JSON.parse(response));
+            const parsed = JSON.parse(response);
+            setStats({
+                ...parsed,
+                auto_sync_interval: Number.isFinite(Number(parsed.auto_sync_interval))
+                    ? Number(parsed.auto_sync_interval)
+                    : 30,
+            });
             setError(null);
         } catch (err) {
             setError(err.message);
@@ -163,7 +173,12 @@ export default function StatsPanel({ onClose }) {
     const handleSaveInterval = async (minutes) => {
         setSaving(true);
         try {
-            await invoke("set_auto_sync_interval", { minutes });
+            const response = await invoke("set_auto_sync_interval", { minutes });
+            const parsed = JSON.parse(response);
+            const persistedInterval = Number.isFinite(Number(parsed.interval_minutes))
+                ? Number(parsed.interval_minutes)
+                : 30;
+            setStats((prev) => (prev ? { ...prev, auto_sync_interval: persistedInterval } : prev));
             await fetchStats();
         } catch (err) {
             console.error("Failed to save interval:", err);

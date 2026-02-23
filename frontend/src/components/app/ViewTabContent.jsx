@@ -15,18 +15,21 @@ const ViewTabContent = ({
     openThread
 }) => {
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-blue-50/5 to-purple-50/10 opacity-30 pointer-events-none"></div>
             
 
             {error && <ErrorBanner error={error} />}
 
-            <SearchArea
-                onSearch={onSearch}
-                loading={loading}
-                totalEmails={stats?.total_emails?.toLocaleString() || 0}
-            />
-
-            <div className="grid gap-6">
+            <div className="relative">
+                <SearchArea
+                    onSearch={onSearch}
+                    loading={loading}
+                    totalEmails={stats?.total_emails?.toLocaleString() || 0}
+                />
+            </div>
+            
+            <div className="grid gap-6 relative">
                 <ResultsColumn
                     loading={loading}
                     results={results}

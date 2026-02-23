@@ -134,7 +134,7 @@ const SearchResults = ({ results, onOpenInGmail, onOpenThread, activeThread }) =
 
             <div className="px-1 py-1">
                 <List
-                    height={window.innerHeight - 330}
+                    height={window.innerHeight - 250}
                     itemCount={results.length}
                     itemSize={158}
                     width="100%"

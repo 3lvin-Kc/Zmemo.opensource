@@ -9,14 +9,14 @@ const badgeVariants = cva(
         variants: {
             variant: {
                 default:
-                    "border-transparent bg-zinc-900 text-zinc-100 dark:bg-zinc-100 dark:text-zinc-900",
+                    "border-transparent bg-black text-white",
                 secondary:
-                    "border-transparent bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+                    "border-transparent bg-gray-100 text-black",
                 destructive:
-                    "border-transparent bg-red-500 text-zinc-100 dark:bg-red-900 dark:text-zinc-100",
-                outline: "text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700",
+                    "border-transparent bg-red-500 text-white",
+                outline: "text-zinc-600 border-zinc-200",
                 decision:
-                    "border-transparent bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400",
+                    "border-transparent bg-amber-50 text-amber-700",
             },
         },
         defaultVariants: {

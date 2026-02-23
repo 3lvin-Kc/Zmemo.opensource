@@ -38,10 +38,22 @@
             },
             "notification": {
                 "all": true
+            },
+            "process": {
+                "all": false,
+                "relaunch": true
             }
         },
         "updater": {
-            "active": false
+            "active": false,
+            "dialog": false,
+            "endpoints": [
+                "https://github.com/your-org/your-repo/releases/latest/download/latest.json"
+            ],
+            "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE0N0MxMDI0QTMxNzI1N0MKUldSOEpSZWpKQkI4cEJ5UmFaTllXYWhEd0s3RSswbDN5Vi8rbzFQZTVsSG5vY1o3aW9iZWp6YmUK",
+            "windows": {
+                "installMode": "passive"
+            }
         },
         "bundle": {
             "active": true,

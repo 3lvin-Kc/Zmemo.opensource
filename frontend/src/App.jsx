@@ -2,10 +2,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/tauri';
 import Sidebar from './components/Sidebar';
 import RightSidebar from './components/RightSidebar';
+import Header from './components/Header';
 import HowItWorks from './components/HowItWorks';
 import SplashScreen from './components/SplashScreen';
 import ViewTabContent from './components/app/ViewTabContent';
 import StatsPanelModal from './components/app/StatsPanelModal';
+import { runAutoUpdater } from './lib/autoUpdater';
 
 function App() {
     const [results, setResults] = useState([]);
@@ -34,6 +36,10 @@ function App() {
     useEffect(() => {
         document.documentElement.classList.remove('dark');
         document.documentElement.style.colorScheme = 'light';
+    }, []);
+
+    useEffect(() => {
+        runAutoUpdater();
     }, []);
 
     useEffect(() => {
@@ -176,10 +182,16 @@ function App() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-zinc-100 via-zinc-50 to-white text-zinc-900">
+        <div className="min-h-screen bg-white text-black">
             {showSplash && <SplashScreen onFinish={() => setShowSplash(false)} />}
 
-            {/* Fixed Sidebar */}
+            {/* Fixed Header */}
+            <Header
+                stats={stats}
+                onShowStats={() => setShowStats(true)}
+            />
+
+            {/* Fixed Sidebar positioned below header */}
             <Sidebar
                 status={syncStatus}
                 stats={stats}
@@ -193,8 +205,8 @@ function App() {
                 onTabChange={setActiveTab}
             />
 
-            {/* Main Content Area */}
-            <main className="ml-64 min-h-screen flex-1" style={{ marginRight: `${rightSidebarWidth}px` }}>
+            {/* Main Content Area with adjusted top margin */}
+            <main className="ml-64 mt-16 min-h-screen flex-1" style={{ marginRight: `${rightSidebarWidth}px` }}>
                 <div className="w-full px-6 py-8 lg:px-10">
                     {/* Show HowItWorks when that tab is active */}
                     {activeTab === 'how-it-works' ? (
